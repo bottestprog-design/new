@@ -33,6 +33,14 @@ jobs:
       - name: Inspect source PDFs
         run: python tools/watani_build.py inspect
 
+      - name: Upload source PDFs for local verified processing
+        uses: actions/upload-artifact@v4
+        with:
+          name: watani-source-pdfs
+          path: build/inputs/
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Upload inspection artifact
         uses: actions/upload-artifact@v4
         with:

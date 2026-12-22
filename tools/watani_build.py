@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import shutil
 from pathlib import Path
 
 import fitz
@@ -12,7 +13,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build" / "inspection"
+INPUTS = ROOT / "build" / "inputs"
 OUT.mkdir(parents=True, exist_ok=True)
+INPUTS.mkdir(parents=True, exist_ok=True)
 
 SOURCES = {
     "question_bank": "بنك أسئلة الاختبارات النهائية 2021-2026 مصنفة بالدروس (مع الإجابة).pdf",
@@ -33,7 +36,7 @@ def page_text(page) -> str:
     except Exception:
         return page.get_text("text")
 
-def render_contact_sheets(doc, stem: str, every_page: bool = True) -> list[str]:
+def render_contact_sheets(doc, stem: str) -> list[str]:
     width, height, cols, rows = 250, 330, 5, 4
     per_sheet = cols * rows
     created = []
@@ -53,8 +56,7 @@ def render_contact_sheets(doc, stem: str, every_page: bool = True) -> list[str]:
             sheet.paste(im, (x + (width - im.width)//2, y + 4))
             draw.text((x + 8, y + height + 2), f"PDF page {pno+1}", fill="black", font=font)
         name = f"{stem}_contact_{start+1:04d}-{end:04d}.jpg"
-        path = OUT / name
-        sheet.save(path, quality=82, optimize=True)
+        sheet.save(OUT / name, quality=82, optimize=True)
         created.append(name)
     return created
 
@@ -74,6 +76,8 @@ def main():
             if found is None:
                 raise FileNotFoundError(f"Source PDF missing: {filename}")
             path = found
+        copied = INPUTS / path.name
+        shutil.copy2(path, copied)
         doc = fitz.open(path)
         stem = key
         text_path = OUT / f"{stem}_pages.txt"
@@ -104,7 +108,7 @@ def main():
     (OUT / "inventory.json").write_text(
         json.dumps(inventory, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    print(f"Inspection completed: {OUT}")
+    print(f"Inspection completed: {OUT}; source copies: {INPUTS}")
 
 if __name__ == "__main__":
     main()
