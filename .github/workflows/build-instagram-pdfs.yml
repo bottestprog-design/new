@@ -39,6 +39,14 @@ jobs:
       - name: Convert the six folders and verify every page
         run: python tools/build_instagram_pdfs.py
 
+      - name: Upload PDFs for direct download in ChatGPT
+        uses: actions/upload-artifact@v4
+        with:
+          name: instagram-photo-pdfs
+          path: instagram_pdfs/*
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Commit generated PDFs and ZIP to the repository
         run: |
           git config user.name "github-actions[bot]"
