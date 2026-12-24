@@ -1,0 +1,28 @@
+name: Export Original Unit PDFs
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/export-unit-pdfs.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source PDFs
+        uses: actions/checkout@v4
+      - name: Package original PDFs
+        run: |
+          mkdir -p export
+          cp "الوحدة_الثالثة.pdf" "الوحدة_الرابعة.pdf" "الوحدة_الخامسة.pdf" export/
+          cd export
+          zip -9 "../unit-source-pdfs.zip" ./*.pdf
+      - name: Upload original PDFs
+        uses: actions/upload-artifact@v4
+        with:
+          name: original-unit-pdfs
+          path: unit-source-pdfs.zip
+          retention-days: 7
