@@ -1,5 +1,5 @@
 from pathlib import Path
-import re, json, subprocess
+import re, json, subprocess, shutil
 import fitz
 
 ROOT = Path(".")
@@ -37,7 +37,12 @@ def page_text(page):
 def main():
     inventory = ["فهرس OCR لملفات الوحدات الثلاث", "=" * 48]
     meta = {}
+    source_dir = OUT / "_source_pdfs"
+    source_dir.mkdir(exist_ok=True)
     for filename, unit in FILES:
+        src = ROOT / filename
+        if src.exists():
+            shutil.copy2(src, source_dir / filename)
         path = ROOT / filename
         if not path.exists():
             inventory.append(f"\n[ملف غير موجود] {filename}")
