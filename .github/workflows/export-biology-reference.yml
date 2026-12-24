@@ -19,6 +19,9 @@ jobs:
         with:
           repository: bottestprog-design/school
           path: school
+          sparse-checkout: |
+            2/cls12_Bio_P1-119-220.pdf
+            3/cls12_Bio_P1-1-119.pdf
       - name: Package source PDFs
         run: |
           mkdir -p reference
