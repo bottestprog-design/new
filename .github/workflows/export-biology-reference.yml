@@ -1,0 +1,35 @@
+name: Export Biology Summary And Textbook
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/export-biology-reference.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout summary repository
+        uses: actions/checkout@v4
+      - name: Checkout textbook repository
+        uses: actions/checkout@v4
+        with:
+          repository: bottestprog-design/school
+          path: school
+      - name: Package source PDFs
+        run: |
+          mkdir -p reference
+          cp "ملخصات الوحدة الخامسة أ. شذى -٢.pdf" reference/
+          cp "school/3/cls12_Bio_P1-1-119.pdf" reference/
+          cp "school/2/cls12_Bio_P1-119-220.pdf" reference/
+          cd reference
+          zip -9 "../biology-reference.zip" ./*.pdf
+      - name: Upload reference PDFs
+        uses: actions/upload-artifact@v4
+        with:
+          name: biology-summary-and-textbook
+          path: biology-reference.zip
+          retention-days: 7
