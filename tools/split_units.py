@@ -20,7 +20,7 @@ def norm(s):
 
 def page_text(page):
     txt = norm(page.get_text("text"))
-    if len(txt) >= 90:
+    if len(txt) >= 260:
         return txt, "embedded"
     pix = page.get_pixmap(matrix=fitz.Matrix(2.4, 2.4), alpha=False)
     png = OUT / "_ocr_page.png"
